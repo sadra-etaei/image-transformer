@@ -189,14 +189,14 @@ class ImageTransformer(nn.Module):
     that order; the logits returned by forward() are still laid out in plain
     raster order, aligned with the flattened image."""
 
-    NUM_INTENSITIES = 256
 
     def __init__(self, d_model=512, d_ff=2048, n_heads=8, n_layers=12,
                  query_shape=(8, 32), memory_pad=(8, 8),
-                 max_rows=256, max_cols_channels=256 * 3, dropout_rate=0.1):
+                 max_rows=256, max_cols_channels=256 * 3, dropout_rate=0.1,n_intensities=256):
         super().__init__()
         self.d_model = d_model
         self.query_shape = query_shape
+        self.NUM_INTENSITIES = n_intensities
         self.start_token = self.NUM_INTENSITIES  # extra id marking "before the first pixel"
 
         self.embeds = nn.Embedding(self.NUM_INTENSITIES + 1, d_model)
