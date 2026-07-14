@@ -253,8 +253,13 @@ class ImageTransformer(nn.Module):
         return self.fc_out(x)
 
     @torch.no_grad()
-    def sample(self, height, width, channels=3, batch_size=1, temperature=1.0, device='cpu'):
+    def sample(self, height, width, channels=3, batch_size=1, temperature=1.0, device=None):
         """Generate images intensity-by-intensity in block-raster order."""
+        if device is None:
+            device = self.embeds.weight.device
+        was_training = self.training
+        self.eval()
+
         images = torch.zeros(batch_size, height, width, channels, dtype=torch.long, device=device)
         flat = images.view(batch_size, -1)
         perm = self._generation_order(height, width * channels, device)
@@ -262,4 +267,6 @@ class ImageTransformer(nn.Module):
             f = perm[s]
             logits = self.forward(images)[:, f] / temperature
             flat[:, f] = torch.multinomial(F.softmax(logits, dim=-1), 1).squeeze(-1)
+
+        self.train(was_training)
         return images
