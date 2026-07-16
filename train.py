@@ -1,12 +1,3 @@
-"""Train the Image Transformer on CIFAR-10 (unconditional generation).
-
-Usage:
-    python train.py                          # paper-ish defaults
-    python train.py --epochs 10 --batch-size 8 --n-layers 4
-
-Reports loss in bits/dim, the metric used in the paper (their best
-CIFAR-10 result is 2.90 bits/dim).
-"""
 import argparse
 import math
 import time
@@ -60,7 +51,6 @@ def make_loaders(args):
 
 
 def noam_lr(step, d_model, warmup):
-    # LR schedule from "Attention Is All You Need", also used here
     step = max(step, 1)
     return d_model ** -0.5 * min(step ** -0.5, step * warmup ** -1.5)
 

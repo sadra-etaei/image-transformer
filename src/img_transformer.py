@@ -5,17 +5,6 @@ import math
 
 
 class LocalMultiHeadAttn2D(nn.Module):
-    """Multi-head 2D local self-attention (Image Transformer, sec. 3.2).
-
-    The image (color channels folded into the width axis) is split into
-    non-overlapping rectangular query blocks of h_q x w_q positions. Every
-    query attends to a memory block that extends its query block h_m rows up
-    and w_m columns to the left and right. Blocks are generated in raster
-    order and pixels inside a block in raster order, so a query may see:
-    all memory rows above its block, positions in the block to its left, and
-    positions inside its own block up to and including itself (inputs are
-    already shifted right by one).
-    """
 
     def __init__(self, d_model, n_heads, query_shape=(8, 32), memory_pad=(8, 8), dropout_rate=0.1):
         super().__init__()
@@ -133,8 +122,6 @@ class FeedForward(nn.Module):
 
 
 class PositionalEncoding2D(nn.Module):
-    """Sinusoidal coordinate encodings (sec. 3.1): the first d/2 dimensions
-    encode the pixel's row, the second d/2 its column-and-channel index."""
 
     def __init__(self, d_model, max_rows=256, max_cols_channels=256 * 3):
         super().__init__()
@@ -178,16 +165,6 @@ class DecoderLayer(nn.Module):
 
 
 class ImageTransformer(nn.Module):
-    """Decoder-only Image Transformer (Parmar et al., 2018) for autoregressive
-    image generation. Every color channel of every pixel is one sequence
-    position; its intensity in 0..255 is a discrete token. For attention, the
-    image is treated as an [H, W*C] grid (channels folded into width).
-
-    With 2D local attention, positions are generated in block-raster order:
-    query blocks in raster order and, inside each block, pixels in raster
-    order (sec. 3.2). The right-shift of the inputs and sampling both follow
-    that order; the logits returned by forward() are still laid out in plain
-    raster order, aligned with the flattened image."""
 
 
     def __init__(self, d_model=512, d_ff=2048, n_heads=8, n_layers=12,
@@ -224,12 +201,8 @@ class ImageTransformer(nn.Module):
         real = ((r < height) & (c < width)).flatten()
         order = torch.argsort(key.flatten())
         order = order[real[order]]                 # drop padded grid positions
-        return (r * width + c).flatten()[order]    # step -> raster index
 
     def forward(self, images):
-        """images: [B, H, W, C] integer intensities in 0..255.
-        Returns logits [B, H*W*C, 256]; train with cross-entropy against the
-        flattened image."""
         B, H, W, C = images.shape
         seq = images.reshape(B, -1).long()
 
@@ -254,7 +227,6 @@ class ImageTransformer(nn.Module):
 
     @torch.no_grad()
     def sample(self, height, width, channels=3, batch_size=1, temperature=1.0, device=None):
-        """Generate images intensity-by-intensity in block-raster order."""
         if device is None:
             device = self.embeds.weight.device
         was_training = self.training

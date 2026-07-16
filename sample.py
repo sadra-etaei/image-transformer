@@ -1,11 +1,3 @@
-"""Generate images from a trained Image Transformer checkpoint.
-
-Usage:
-    python sample.py --ckpt checkpoints/best.pt --n-samples 16
-
-Sampling is fully autoregressive: one forward pass per intensity value,
-so 32*32*3 = 3072 passes per batch of images. Expect it to be slow.
-"""
 import argparse
 import time
 from pathlib import Path
