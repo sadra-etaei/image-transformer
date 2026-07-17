@@ -200,7 +200,9 @@ class ImageTransformer(nn.Module):
                + (r % h_q) * w_q + (c % w_q))
         real = ((r < height) & (c < width)).flatten()
         order = torch.argsort(key.flatten())
-        order = order[real[order]]                 # drop padded grid positions
+        order = order[real[order]]    
+        
+        return order             
 
     def forward(self, images):
         B, H, W, C = images.shape
